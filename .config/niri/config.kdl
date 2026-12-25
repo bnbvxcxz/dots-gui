@@ -22,9 +22,14 @@ cursor {
 }
 
 output "DP-1" {
-    position x=0 y=0
+    mode "1920x1080@60"
     scale 1
 }
+
+output "eDP-1" {
+    position x=0 y=0
+}
+
 
 output "HDMI-A-1" {
     mode "1920x1080@60"
@@ -83,10 +88,13 @@ environment {
     MOZ_ENABLE_WAYLAND "1"
     ELECTRON_OZONE_PLATFORM_HINT "auto"
     QT_QPA_PLATFORM "wayland;xcb"
-    QT_QPA_PLATFORMTHEME "qt6ct"
+    QT_QPA_PLATFORMTHEME "kde"
+    QT_QPA_PLATFORMTHEME_QT6 "kde"
     QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
     QT_AUTO_SCREEN_SCALE_FACTOR "1"
+    XDG_MENU_PREFIX "plasma-"
 }
+
 
 animations {
     slowdown 0.45
@@ -120,6 +128,10 @@ animations {
     overview-open-close {
         spring damping-ratio=0.95 stiffness=1100 epsilon=0.0001
     }
+}
+
+debug {
+    render-drm-device "/dev/dri/renderD128"
 }
 
 spawn-at-startup "waypaper" "--restore"
@@ -188,6 +200,14 @@ window-rule {
 }
 
 window-rule {
+    match app-id=r#"^org\.freedesktop\.impl\.portal\.desktop\.kde$"#
+    open-floating true
+    default-column-width { fixed 1000; }
+    default-window-height { fixed 700; }
+}
+
+
+window-rule {
     match app-id=r#"^(org\.keepassxc\.KeePassXC|Bitwarden|1password)$"#
     block-out-from "screen-capture"
 }
@@ -219,6 +239,10 @@ binds {
     Mod+Ctrl+F { expand-column-to-available-width; }
 
     // Stacking & Grouping
+    Mod+J { consume-or-expel-window-left; }
+    Mod+K { consume-or-expel-window-right; }
+    Mod+Shift+J { move-window-down; }
+    Mod+Shift+K { move-window-up; }
     Mod+W { toggle-column-tabbed-display; }
     Mod+G { toggle-column-tabbed-display; }
     Mod+BracketLeft  { consume-or-expel-window-left; }
@@ -232,10 +256,10 @@ binds {
     Mod+Ctrl+P  { clear-dynamic-cast-target; }
 
     // Launchers & Utilities
-    Mod+E { spawn "sh" "-c" "niri msg action focus-column-first && dolphin"; }
-    Mod+Return { spawn "sh" "-c" "niri msg action focus-column-first && kitty"; }
-    Mod+Ctrl+Return { spawn "sh" "-c" "niri msg action focus-column-first && fuzzel"; }
-    Mod+B { spawn "sh" "-c" "niri msg action focus-column-first && waterfox"; }
+    Mod+E { spawn "dolphin"; }
+    Mod+Return { spawn "kitty"; }
+    Mod+Ctrl+Return { spawn "fuzzel"; }
+    Mod+B { spawn "waterfox"; }
     Mod+V hotkey-overlay-title="Clipboard History" { spawn "sh" "-c" "cliphist list | wofi --dmenu | cliphist decode | wl-copy"; }
     Mod+Ctrl+W { spawn "waypaper"; }
     Mod+N hotkey-overlay-title="Toggle Quickshell Drawer" { spawn "quickshell" "ipc" "call" "drawer" "toggle"; }
@@ -247,26 +271,20 @@ binds {
     Mod+S { screenshot; }
     Mod+Shift+S { screenshot-screen; }
     Mod+Ctrl+S hotkey-overlay-title="Screenshot Clicked Window" {
-        spawn "sh" "-c" "id=$(niri msg --json pick-window | jq -r .id) && [ -n \"$id\" ] && niri msg action screenshot-window --id \"$id\""
-    }
+    spawn-sh "id=$(niri msg --json pick-window | jq -er '.id') && niri msg action screenshot-window --id \"$id\""
+}
 
-    // Horizontal Column Focus & Move (Mod = Focus, Mod+Shift = Move)
-    Mod+H { focus-column-left; }
-    Mod+L { focus-column-right; }
+    // Horizontal Column Focus & Move
     Mod+Left { focus-column-left; }
     Mod+Right { focus-column-right; }
-    Mod+Shift+H { move-column-left; }
-    Mod+Shift+L { move-column-right; }
     Mod+Shift+Left { move-column-left; }
     Mod+Shift+Right { move-column-right; }
 
-    // Vertical Window Focus & Move Inside Column (Mod = Focus, Mod+Shift = Move)
-    Mod+U { focus-window-down; }
-    Mod+I { focus-window-up; }
-    Mod+Shift+U { move-window-down; }
-    Mod+Shift+I { move-window-up; }
+    // Vertical Window Focus Inside Column
+    Mod+Alt+Down { focus-window-down; }
+    Mod+Alt+Up { focus-window-up; }
 
-    // Jump Workspace Ends (Mod = Focus, Mod+Shift = Move)
+    // Jump Workspace Ends
     Mod+A    { focus-column-first; }
     Mod+D    { focus-column-last; }
     Mod+Home { focus-column-first; }
@@ -276,13 +294,13 @@ binds {
     Mod+Shift+Home { move-column-to-first; }
     Mod+Shift+End  { move-column-to-last; }
 
-    // Workspace Navigation (Mod = Focus, Mod+Shift = Move)
-    Mod+J    { focus-workspace-down; }
-    Mod+K    { focus-workspace-up; }
+    // Workspace Navigation
+    Mod+U    { focus-workspace-down; }
+    Mod+I    { focus-workspace-up; }
     Mod+Down { focus-workspace-down; }
     Mod+Up   { focus-workspace-up; }
-    Mod+Shift+J    { move-column-to-workspace-down; }
-    Mod+Shift+K    { move-column-to-workspace-up; }
+    Mod+Shift+U    { move-column-to-workspace-down; }
+    Mod+Shift+I    { move-column-to-workspace-up; }
     Mod+Shift+Down { move-column-to-workspace-down; }
     Mod+Shift+Up   { move-column-to-workspace-up; }
 
@@ -294,7 +312,7 @@ binds {
     Mod+Ctrl+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
     Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
 
-    // Workspaces 1-10 (Mod = Focus, Mod+Shift = Move)
+    // Workspaces 1-10
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }
     Mod+3 { focus-workspace 3; }
@@ -316,7 +334,7 @@ binds {
     Mod+Shift+9 { move-column-to-workspace 9; }
     Mod+Shift+0 { move-column-to-workspace 10; }
 
-    // Monitors (Mod = Focus, Mod+Shift = Move)
+    // Monitors
     Mod+Comma { focus-monitor-left; }
     Mod+Period { focus-monitor-right; }
     Mod+Shift+Comma { move-column-to-monitor-left; }
