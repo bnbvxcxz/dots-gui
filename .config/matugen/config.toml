@@ -50,8 +50,8 @@ output_path = '~/.config/ohmyposh/colors.json'
 post_hook = "sh -c '[ -f ~/.config/ohmyposh/EDM115-newline.omp.json ] && jq --slurpfile palette ~/.config/ohmyposh/colors.json \". + \\$palette[0]\" ~/.config/ohmyposh/EDM115-newline.omp.json > /tmp/new_theme.json && mv /tmp/new_theme.json ~/.config/ohmyposh/EDM115-newline.omp.json || true'"
 
 [templates.quickshell]
-input_path = '~/.config/matugen/templates/quickshell.qml'
-output_path = '~/.config/quickshell/config/Theme.qml'
+input_path = '~/.config/matugen/templates/quickshell-colors.json'
+output_path = '~/.config/quickshell/config/colors.json'
 post_hook = 'sh -c "pgrep -x quickshell >/dev/null && quickshell ipc call theme reload >/dev/null 2>&1 || true"'
 
 [templates.micro]
@@ -74,3 +74,7 @@ output_path = '~/.config/yazi/theme.toml'
 input_path = '~/.config/matugen/templates/niri-colors.kdl'
 output_path = '~/.config/niri/colors.kdl'
 post_hook = 'sh -c "[ -n \"$NIRI_SOCKET\" ] && niri msg action load-config-file || true"'
+
+[templates.subtui]
+input_path = '~/.config/matugen/templates/subtui.toml'
+output_path = '~/.config/subtui/config.toml'
